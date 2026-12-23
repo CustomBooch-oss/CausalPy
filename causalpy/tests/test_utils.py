@@ -32,6 +32,7 @@ from causalpy.utils import (
     _is_variable_dummy_coded,
     _series_has_2_levels,
     check_convex_hull_violation,
+    convert_to_string,
     extract_lift_for_mmm,
     get_interaction_terms,
     plot_correlations,
@@ -146,6 +147,15 @@ def test_2_level_series():
     assert _series_has_2_levels(pd.Series(["water", "tea", "coffee"])) is False
     assert _series_has_2_levels(pd.Series([0, 1, 0, 1])) is True
     assert _series_has_2_levels(pd.Series([0, 1, 0, 2])) is False
+
+
+def test_convert_to_string_rounds_the_mean_like_the_interval():
+    """The mean and the float form honour round_to, so a small effect is not shown as 0.00 (#1553)."""
+    x = xr.DataArray(np.random.default_rng(0).normal(0.000123, 0.00001, 4000))
+    text = convert_to_string(x, round_to=2)
+    assert text.startswith("0.00012$CI")
+    assert convert_to_string(0.000123, round_to=3) == "0.000123"
+    assert convert_to_string(0.12345, round_to=2) == "0.12"
 
 
 def test_round_num():

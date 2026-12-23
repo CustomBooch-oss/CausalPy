@@ -177,8 +177,9 @@ def convert_to_string(x: float | xr.DataArray, round_to: int | None = 2) -> str:
     Returns
     -------
     str
-        Formatted string representation. For floats, returns rounded
-        decimal. For DataArrays, returns mean with credible interval.
+        Formatted string representation. For floats, returns the number
+        rounded to ``round_to`` significant figures. For DataArrays,
+        returns the mean with credible interval, both rounded the same way.
 
     Raises
     ------
@@ -186,8 +187,8 @@ def convert_to_string(x: float | xr.DataArray, round_to: int | None = 2) -> str:
         If `x` is neither a float nor an xarray DataArray.
     """
     if isinstance(x, float):
-        # In the case of a float, we return the number rounded to 2 decimal places
-        return f"{x:.2f}"
+        # In the case of a float, we return the number rounded to `round_to` significant figures
+        return round_num(x, round_to)
     elif isinstance(x, xr.DataArray):
         # In the case of an xarray object, we return the mean and CI
         percentiles = x.quantile(
@@ -197,7 +198,7 @@ def convert_to_string(x: float | xr.DataArray, round_to: int | None = 2) -> str:
             rf"$CI_{{{HDI_PROB * 100:.0f}\%}}$"
             + f"[{round_num(percentiles[0], round_to)}, {round_num(percentiles[1], round_to)}]"
         )
-        return f"{x.mean().to_numpy():.2f}" + ci
+        return round_num(float(x.mean()), round_to) + ci
     else:
         raise ValueError(
             "Type not supported. Please provide a float or an xarray object."
