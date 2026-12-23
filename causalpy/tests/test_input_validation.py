@@ -13,6 +13,7 @@
 #   limitations under the License.
 """Input validation tests"""
 
+import math  # noqa: I001
 import numpy as np  # noqa: I001
 import pandas as pd
 import pytest
@@ -1095,6 +1096,33 @@ def test_rkink_bandwidth_keeps_computed_endpoints():
     assert np.any(kept == fmax)
     assert not np.any(kept < fmin)
     assert not np.any(kept > fmax)
+
+
+@pytest.mark.parametrize("bandwidth", [math.inf, float("inf"), np.float64(np.inf)])
+def test_rd_and_rkink_treat_every_infinite_bandwidth_as_no_bandwidth(bandwidth):
+    """An infinite bandwidth that is not the ``np.inf`` object gives the same finite prediction grid (#1552)."""
+    df = setup_regression_discontinuity_data(0.5)
+    rd = cp.RegressionDiscontinuity(
+        df,
+        formula="y ~ 1 + x + treated + x:treated",
+        treatment_threshold=0.5,
+        bandwidth=bandwidth,
+        model=None,
+    )
+    assert np.isfinite(rd.x_pred["x"]).all()
+    assert rd.x_pred["x"].min() == df["x"].min()
+    assert rd.x_pred["x"].max() == df["x"].max()
+
+    kink_df = setup_regression_kink_data(0.5)
+    kink = cp.RegressionKink(
+        kink_df,
+        formula="y ~ 1 + x + I((x-0.5)*treated)",
+        kink_point=0.5,
+        bandwidth=bandwidth,
+        model=None,
+    )
+    assert np.isfinite(kink.x_pred["x"]).all()
+    assert kink.design.sizes["obs_ind"] == len(kink_df)
 
 
 def test_rkink_epsilon_check():

@@ -130,7 +130,7 @@ class RegressionKink(BaseExperiment[KinkResult]):
 
     def _build_design_matrices(self) -> None:
         """Build design matrices from formula and data, applying bandwidth filtering."""
-        if self.bandwidth is not np.inf:
+        if np.isfinite(self.bandwidth):
             fmin = self.kink_point - self.bandwidth
             fmax = self.kink_point + self.bandwidth
             running = self.data[self.running_variable_name]
@@ -170,7 +170,7 @@ class RegressionKink(BaseExperiment[KinkResult]):
         ``result.predictions``; computed once at configure time and never
         re-assigned per draw group.
         """
-        if self.bandwidth is not np.inf:
+        if np.isfinite(self.bandwidth):
             fmin = self.kink_point - self.bandwidth
             fmax = self.kink_point + self.bandwidth
             xi = np.linspace(fmin, fmax, 200)

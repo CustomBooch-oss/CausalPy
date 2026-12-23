@@ -168,7 +168,7 @@ class RegressionDiscontinuity(BaseExperiment[DiscontinuityResult]):
         c = self.treatment_threshold
         mask = pd.Series(True, index=self.data.index)
 
-        if self.bandwidth is not np.inf:
+        if np.isfinite(self.bandwidth):
             mask &= np.abs(x_vals - c) <= self.bandwidth
 
         if self.donut_hole > 0:
@@ -179,7 +179,7 @@ class RegressionDiscontinuity(BaseExperiment[DiscontinuityResult]):
 
         if len(self.fit_data) <= 10:
             filter_desc = []
-            if self.bandwidth is not np.inf:
+            if np.isfinite(self.bandwidth):
                 filter_desc.append(f"bandwidth={self.bandwidth}")
             if self.donut_hole > 0:
                 filter_desc.append(f"donut_hole={self.donut_hole}")
@@ -220,7 +220,7 @@ class RegressionDiscontinuity(BaseExperiment[DiscontinuityResult]):
         expectation contrast defines the discontinuity. Computed once at
         configure time — never re-assigned per draw group.
         """
-        if self.bandwidth is not np.inf:
+        if np.isfinite(self.bandwidth):
             fmin = self.treatment_threshold - self.bandwidth
             fmax = self.treatment_threshold + self.bandwidth
             xi = np.linspace(fmin, fmax, 200)
@@ -318,7 +318,7 @@ class RegressionDiscontinuity(BaseExperiment[DiscontinuityResult]):
         if self.donut_hole < 0:
             raise ValueError("donut_hole must be non-negative.")
 
-        if self.bandwidth is not np.inf and self.donut_hole >= self.bandwidth:
+        if np.isfinite(self.bandwidth) and self.donut_hole >= self.bandwidth:
             raise ValueError(
                 f"donut_hole ({self.donut_hole}) must be less than bandwidth "
                 f"({self.bandwidth}) when bandwidth is finite."
